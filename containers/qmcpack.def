@@ -1,0 +1,38 @@
+Bootstrap: docker
+From: ubuntu:24.04
+
+# Alternative to scripts/bootstrap.sh for clusters that have Apptainer/Singularity.
+#   Build on a machine where you have root/fakeroot or Docker, then copy the .sif to the cluster:
+#     apptainer build qmcpack-4.4.0.sif containers/qmcpack.def          (run from the project directory)
+#   Use:  in config.ini set  qmca = apptainer exec /path/qmcpack-4.4.0.sif qmca
+#         in the cluster profile: launcher = apptainer exec /path/qmcpack-4.4.0.sif   and  qmcpack = qmcpack
+#   Prepare orbitals inside it:
+#     apptainer exec qmcpack-4.4.0.sif python3 prepare_orbitals.py --qmcpack-src /opt/qmcpack-src --convert4qmc /usr/local/bin/convert4qmc
+# STATUS: the build commands below are the ones executed in the verification runs (Ubuntu 24.04, GCC 13, serial real
+# build); the .def file itself has NOT been run through Apptainer.  Default -march=x86-64-v3 so one image runs on both
+# Oberon and Ariel (use a different march for AVX-512 speed on a single machine type).
+
+%files
+    requirements.txt /opt/requirements.txt
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends build-essential cmake git ca-certificates pkg-config \
+        libxml2-dev libhdf5-dev libboost-dev libfftw3-dev libopenblas-dev liblapack-dev python3 python3-venv python3-pip
+    git clone --branch v4.4.0 --depth 1 https://github.com/QMCPACK/qmcpack.git /opt/qmcpack-src
+    test "$(cd /opt/qmcpack-src && git rev-parse HEAD)" = "2601d62e353934f1526cab1f67f30b6672b7c76f"
+    cmake -S /opt/qmcpack-src -B /opt/qmcpack-build -DQMC_MPI=0 -DBUILD_UNIT_TESTS=0 -DCMAKE_BUILD_TYPE=Release \
+        -DQMC_MIXED_PRECISION=0 -DCMAKE_C_FLAGS=-march=x86-64-v3 -DCMAKE_CXX_FLAGS=-march=x86-64-v3
+    cmake --build /opt/qmcpack-build --target qmcpack convert4qmc -j "$(nproc)"
+    cp /opt/qmcpack-build/bin/qmcpack /opt/qmcpack-build/bin/convert4qmc /usr/local/bin/
+    python3 -m venv /opt/venv
+    /opt/venv/bin/pip install --no-cache-dir -r /opt/requirements.txt
+    rm -rf /opt/qmcpack-build /var/lib/apt/lists/*
+
+%environment
+    export PATH=/opt/venv/bin:/usr/local/bin:$PATH
+    export OMP_PROC_BIND=close
+
+%runscript
+    exec "$@"
