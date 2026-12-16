@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<qmcsystem>
+  <particleset name="ion0" size="8">
+    <group name="C">
+      <parameter name="charge">4</parameter>
+      <parameter name="valence">4</parameter>
+      <parameter name="atomicnumber">6</parameter>
+    </group>
+    <group name="H">
+      <parameter name="charge">1</parameter>
+      <parameter name="valence">1</parameter>
+      <parameter name="atomicnumber">1</parameter>
+    </group>
+    <group name="O">
+      <parameter name="charge">6</parameter>
+      <parameter name="valence">6</parameter>
+      <parameter name="atomicnumber">8</parameter>
+    </group>
+    <attrib name="position" datatype="posArray">
+  1.5259001774e+01  1.6812154447e+01  1.5973807688e+01
+  1.5410589934e+01  1.7507021861e+01  1.7902902477e+01
+  1.5254490997e+01  1.8402595197e+01  1.4670847194e+01
+  1.6859155716e+01  1.5589972187e+01  1.5557869519e+01
+  1.3511772337e+01  1.5749030434e+01  1.5763611561e+01
+  9.4486306228e+00  1.3506018121e+01  1.4458239777e+01
+  7.6875305967e+00  1.3120321240e+01  1.4293436762e+01
+  1.0167174415e+01  1.3033371161e+01  1.2865225220e+01
+</attrib>
+    <attrib name="ionid" datatype="stringArray">
+ C H H H H O H H 
+</attrib>
+  </particleset>
+  <particleset name="e" random="yes" randomsrc="ion0">
+    <group name="u" size="8">
+      <parameter name="charge">-1</parameter>
+    </group>
+    <group name="d" size="8">
+      <parameter name="charge">-1</parameter>
+    </group>
+  </particleset>
+</qmcsystem>
