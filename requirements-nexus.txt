@@ -1,0 +1,4 @@
+# The ONLY package installed with pip by scripts/bootstrap.sh (always with --no-deps): Nexus, which provides `qmca`.
+# Everything it needs (numpy, scipy, h5py, matplotlib, pytest) and PySCF come from conda-linux-64.lock.
+# Pinned to the QMCPACK v4.4.0 commit.  Requires Python >= 3.10.
+nexus @ git+https://github.com/QMCPACK/qmcpack.git@2601d62e353934f1526cab1f67f30b6672b7c76f#subdirectory=nexus

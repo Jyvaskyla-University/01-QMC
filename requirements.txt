@@ -1,0 +1,9 @@
+# FOR PLAIN-PIP USERS ON MODERN SYSTEMS ONLY (glibc >= 2.28, e.g. a laptop or Ariel).  scripts/bootstrap.sh does NOT use
+# this file: on CentOS 7 (glibc 2.17) pip cannot install these versions as wheels and tries to compile numpy from source.
+# There, numpy/scipy/h5py/PySCF come from conda-linux-64.lock and only requirements-nexus.txt is installed with pip.
+# These are the versions executed in the verification runs.  You still need a QMCPACK 4.4.0 build for qmcpack/convert4qmc.
+numpy==2.5.4
+h5py==3.16.0
+pyscf==2.15.0
+# Nexus (provides qmca): QMCPACK v4.4.0, pinned to the tag's commit.  Requires Python >= 3.10.
+nexus @ git+https://github.com/QMCPACK/qmcpack.git@2601d62e353934f1526cab1f67f30b6672b7c76f#subdirectory=nexus
